@@ -104,7 +104,7 @@ elif [ -r /sys/fs/cgroup/cgroup.controllers ] &&
 fi
 
 domain_count=0
-for marker in /run/tgbs/*/main.pid; do
+for marker in /run/tgbs/domains/*/main.pid; do
     [ -f "$marker" ] || continue
     domain_count=$((domain_count + 1))
 done
