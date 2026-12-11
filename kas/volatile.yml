@@ -1,0 +1,11 @@
+header:
+  version: 19
+
+# Optional storage policy; append after the demo/target configuration.
+# Named domains retain their uppers until reboot; --ephemeral remains
+# instance-local. No base fingerprint is required in this profile.
+local_conf_header:
+  volatile-rootfs: |
+    ROOTFS_OVERLAY_STORAGE = "tmpfs"
+    ROOTFS_OVERLAY_STORE = "/var/lib/overlay"
+    ROOTFS_OVERLAY_SIZE = "128M"

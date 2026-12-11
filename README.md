@@ -48,8 +48,10 @@ The QEMU configuration matches the Zynq-7000 SoC: an ARMv7 (Cortex-A9) target wi
 │   ├── local.yml
 │   ├── qemu.yml
 │   ├── tgbs-demo.yml
+│   ├── volatile.yml
 │   └── zybo-z7.yml
 ├── src/
+    ├── meta-bsp/
     ├── meta-openembedded/
     ├── meta-kdebug/
     ├── meta-tgbs/
@@ -64,6 +66,7 @@ The kas configuration is split by responsibility:
 * `kas/qemu.yml` — QEMU target configuration
 * `kas/zybo-z7.yml` — Zybo Z7 target configuration
 * `kas/local.yml` — local build host configuration
+* `kas/volatile.yml` — optional tmpfs system/container storage profile
 
 The container engine is available as `libtgbs`, with C headers
 `<tgbs/domain.h>` and `<tgbs/channel.h>` and pkg-config
@@ -79,7 +82,8 @@ their own recipes under `src/meta-tgbs/recipes-support`.
 The Yocto layers are organized as follows:
 
 * `meta-kdebug` — optional kernel configuration and GDB helpers
-* `meta-tgbs` — reusable Yocto integration for TGBS
+* `meta-tgbs` — reusable Yocto integration for TGBS and generic rootfs overlay support
+* `meta-bsp` — optional QEMU/Zybo BSP, tracked by this demo repository
 * `meta-tgbs-demo` — components and configuration specific to the demonstration
 * `poky` and `meta-openembedded` — upstream Yocto/OpenEmbedded layers
 
@@ -93,6 +97,19 @@ The default local configuration uses shared Yocto download and sstate directorie
 ```
 
 These paths are defined in `kas/local.yml` and may be adapted to the build host.
+
+The demo keeps system and container uppers on its persistent data partition.
+For tmpfs uppers that are discarded at reboot, append `kas/volatile.yml` to the
+kas configuration, for example:
+
+```sh
+kas build kas/tgbs-demo.yml:kas/qemu.yml:kas/local.yml:kas/volatile.yml
+```
+
+This profile does not generate or require a base fingerprint. Named domains
+still reuse their upper during one boot; `--ephemeral` gives each instance a
+fresh private upper. The runtime package and generic early init use the same
+storage settings; no C changes are needed between these profiles.
 
 ## Build
 
@@ -137,13 +154,13 @@ The system and each container get their own persistent `upper/` and `work/`
 directories there; see [the runtime filesystem layout](src/meta-tgbs/README.md#shared-static-root-filesystem).
 The running system's `/` is an OverlayFS mount combining the static rootfs
 with the system upper, and the shared base remains available at
-`/run/tgbs/rootfs/base`.
+`/run/system/rootfs/base`.
 
 `tools/upload-sdcard.sh` writes the image, then expands partition 3 and its
 ext4 filesystem to fill the remaining SD-card space. The boot and static root
 partitions keep their original sizes. The partition layout is defined in
-[`zybo-z7.wks.in`](src/meta-tgbs/wic/zybo-z7.wks.in), and the boot files in
-[`zybo-z7.conf`](src/meta-tgbs/conf/machine/zybo-z7.conf).
+[`zybo-z7.wks.in`](src/meta-bsp/wic/zybo-z7.wks.in), and the boot files in
+[`zybo-z7.conf`](src/meta-bsp/conf/machine/zybo-z7.conf).
 
 ## Release bundles
 
@@ -177,7 +194,7 @@ runqemu qemuarm32 slirp nographic
 
 The demo image allows direct root login without a password.
 
-The original rootfs is available read-only at `/run/tgbs/rootfs/base`. An early
+The original rootfs is available read-only at `/run/system/rootfs/base`. An early
 init installs an OverlayFS root for the system, and `tgbsctl` gives each
 container a separate overlay over that same static image. The WIC disk has a
 dedicated ext4 data partition, mounted at `/var/lib/tgbs`, containing all
@@ -189,7 +206,7 @@ directories with a container, independently of its overlay.
 See [the runtime filesystem layout](src/meta-tgbs/README.md#shared-static-root-filesystem).
 
 Persistent uppers are associated with the built base through
-`/etc/tgbs-rootfs-id` and `/var/lib/tgbs/rootfs-id`. Changing the base while
+`/etc/rootfs-base-id` and `/var/lib/tgbs/rootfs-id`. Changing the base while
 keeping its data partition blocks boot if the identifiers differ; there is no
 automatic migration. See [base identity and image updates](src/meta-tgbs/README.md#base-identity-and-image-updates)
 before reusing persistent state with a new image.

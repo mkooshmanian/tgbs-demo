@@ -21,6 +21,8 @@ repos:
       meta-oe:
   meta-tgbs:
     path: src/meta-tgbs
+  meta-bsp:
+    path: src/meta-bsp
   meta-kdebug:
     path: src/meta-kdebug
   meta-tgbs-demo:
