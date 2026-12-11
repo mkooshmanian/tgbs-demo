@@ -70,9 +70,10 @@ The kas configuration is split by responsibility:
 
 The container engine is available as `libtgbs`, with C headers
 `<tgbs/domain.h>` and `<tgbs/channel.h>` and pkg-config
-module `tgbs`. `tgbs_domain_run()` blocks while supervising the container,
-retains its storage lock, and cleans up before returning. Initialize launch
-settings with `TGBS_DOMAIN_SPEC_INIT`; functions return `0` on success or `-1`
+module `tgbs`. The process that calls `tgbs_domain_run()` acts as the domain
+runner. The call blocks through cleanup while the runner holds the storage
+lock. Initialize launch settings with `TGBS_DOMAIN_SPEC_INIT`; functions
+return `0` on success or `-1`
 with `errno` on failure, while the command's exit status is returned separately.
 The runtime does not install signal handlers. Launch/exec currently require a
 single-threaded calling process. `tgbsctl` and `tgbs-top` use this library;

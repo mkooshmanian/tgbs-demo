@@ -39,7 +39,7 @@ stop()
         fi
     done
 
-    # Workers finish their own cleanup before the channel contracts are removed.
+    # Runners finish their own cleanup before the channel contracts are removed.
     count=0
     while :; do
         active=0

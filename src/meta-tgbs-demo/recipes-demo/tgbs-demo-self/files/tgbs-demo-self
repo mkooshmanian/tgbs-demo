@@ -48,6 +48,7 @@ case "${1:-}" in
         exec tgbsctl run \
             --name "${DOMAIN}" \
             --hostname tgbs-self \
+            --privileged \
             --runtime-us "${RUNTIME_US}" \
             --period-us "${PERIOD_US}" \
             --cpus "${CPUS}" \
