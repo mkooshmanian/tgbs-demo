@@ -80,6 +80,9 @@ single-threaded calling process. `tgbsctl` and `tgbs-top` use this library;
 `libtgbscomm` retains its separate channel I/O API. All five components keep
 their own recipes under `src/meta-tgbs/recipes-support`.
 
+See [permissions by caller](src/meta-tgbs/README.md#permissions-by-caller) for
+what the host, a privileged container, and a standard container can do.
+
 The Yocto layers are organized as follows:
 
 * `meta-kdebug` — optional kernel configuration and GDB helpers
